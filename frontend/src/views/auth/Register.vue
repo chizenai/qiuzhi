@@ -57,17 +57,21 @@
           
           <el-form-item label="选择角色" prop="role">
             <el-radio-group v-model="registerForm.role" class="role-selector">
-              <el-radio value="JOB_SEEKER">
-                <span class="role-icon job-seeker">
-                  <el-icon><User /></el-icon>
+              <el-radio label="JOB_SEEKER" class="role-radio">
+                <span class="role-content">
+                  <span class="role-icon job-seeker">
+                    <el-icon><User /></el-icon>
+                  </span>
+                  <span class="role-text">求职者</span>
                 </span>
-                <span class="role-text">求职者</span>
               </el-radio>
-              <el-radio value="RECRUITER">
-                <span class="role-icon recruiter">
-                  <el-icon><OfficeBuilding /></el-icon>
+              <el-radio label="RECRUITER" class="role-radio">
+                <span class="role-content">
+                  <span class="role-icon recruiter">
+                    <el-icon><OfficeBuilding /></el-icon>
+                  </span>
+                  <span class="role-text">招聘者</span>
                 </span>
-                <span class="role-text">招聘者</span>
               </el-radio>
             </el-radio-group>
           </el-form-item>
@@ -285,8 +289,11 @@ const handleRegister = async () => {
       gap: 20px;
       flex-wrap: wrap;
       
-      .el-radio {
+      .role-radio {
         margin-right: 0;
+      }
+      
+      :deep(.el-radio) {
         display: flex;
         align-items: center;
         padding: 16px 24px;
@@ -294,6 +301,7 @@ const handleRegister = async () => {
         border-radius: 12px;
         transition: all 0.3s;
         min-width: 140px;
+        margin: 0;
         
         &:hover {
           border-color: #667eea;
@@ -308,36 +316,47 @@ const handleRegister = async () => {
           display: none;
         }
         
-        .role-icon {
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin-right: 12px;
-          color: white;
-          flex-shrink: 0;
-          
-          .el-icon {
-            font-size: 20px;
-          }
-          
-          &.job-seeker {
-            background: linear-gradient(135deg, #667eea, #4facfe);
-          }
-          
-          &.recruiter {
-            background: linear-gradient(135deg, #43e97b, #38f9d7);
-          }
+        .el-radio__label {
+          padding: 0;
+          margin: 0;
+        }
+      }
+      
+      .role-content {
+        display: flex;
+        align-items: center;
+        pointer-events: none;
+      }
+      
+      .role-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        color: white;
+        flex-shrink: 0;
+        
+        .el-icon {
+          font-size: 20px;
         }
         
-        .role-text {
-          font-size: 16px;
-          font-weight: 600;
-          color: #333;
-          white-space: nowrap;
+        &.job-seeker {
+          background: linear-gradient(135deg, #667eea, #4facfe);
         }
+        
+        &.recruiter {
+          background: linear-gradient(135deg, #43e97b, #38f9d7);
+        }
+      }
+      
+      .role-text {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        white-space: nowrap;
       }
     }
   }
