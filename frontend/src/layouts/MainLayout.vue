@@ -23,6 +23,7 @@
           <el-menu-item v-if="userStore.isJobSeeker" index="/my-applications">我的投递</el-menu-item>
           <el-menu-item v-if="userStore.isRecruiter" index="/received-applications">收到的简历</el-menu-item>
           <el-menu-item v-if="userStore.isLoggedIn" index="/exams">笔试</el-menu-item>
+          <el-menu-item index="/help">帮助中心</el-menu-item>
         </el-menu>
         
         <div class="header-right">
@@ -49,8 +50,16 @@
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item command="profile">个人中心</el-dropdown-item>
+                  <el-dropdown-item command="settings">个人设置</el-dropdown-item>
+                  <el-dropdown-item command="change-password">修改密码</el-dropdown-item>
+                  <el-dropdown-item command="notifications">通知中心</el-dropdown-item>
+                  <el-dropdown-item divided v-if="userStore.isJobSeeker" command="resume">简历编辑</el-dropdown-item>
+                  <el-dropdown-item v-if="userStore.isJobSeeker" command="favorites">我的收藏</el-dropdown-item>
+                  <el-dropdown-item v-if="userStore.isJobSeeker" command="interviews">面试邀请</el-dropdown-item>
+                  <el-dropdown-item divided v-if="userStore.isRecruiter" command="company">公司管理</el-dropdown-item>
                   <el-dropdown-item command="apply-role">申请角色</el-dropdown-item>
-                  <el-dropdown-item v-if="userStore.isAdmin" command="admin">管理后台</el-dropdown-item>
+                  <el-dropdown-item divided v-if="userStore.isAdmin" command="admin">管理后台</el-dropdown-item>
+                  <el-dropdown-item v-if="userStore.isAdmin" command="faq-manage">FAQ管理</el-dropdown-item>
                   <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
                 </el-dropdown-menu>
               </template>
@@ -124,11 +133,35 @@ const handleCommand = (command) => {
     case 'profile':
       router.push('/profile')
       break
+    case 'settings':
+      router.push('/profile/settings')
+      break
+    case 'change-password':
+      router.push('/profile/change-password')
+      break
+    case 'notifications':
+      router.push('/profile/notifications')
+      break
+    case 'resume':
+      router.push('/resume')
+      break
+    case 'favorites':
+      router.push('/favorites')
+      break
+    case 'interviews':
+      router.push('/interviews')
+      break
+    case 'company':
+      router.push('/company')
+      break
     case 'apply-role':
       router.push('/apply-role')
       break
     case 'admin':
       router.push('/admin')
+      break
+    case 'faq-manage':
+      router.push('/admin/faq')
       break
     case 'logout':
       userStore.logout()

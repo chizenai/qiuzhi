@@ -29,6 +29,12 @@ public class User {
     @Column(length = 255)
     private String avatar;
     
+    @Column(name = "security_question", length = 255)
+    private String securityQuestion;
+    
+    @Column(name = "security_answer", length = 255)
+    private String securityAnswer;
+    
     @Column(columnDefinition = "INT DEFAULT 1")
     private Integer status = 1;
     

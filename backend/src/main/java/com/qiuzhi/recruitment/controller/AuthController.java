@@ -77,7 +77,9 @@ public class AuthController {
         User user = userService.registerUser(
             registerRequest.getUsername(),
             registerRequest.getPassword(),
-            registerRequest.getEmail()
+            registerRequest.getEmail(),
+            registerRequest.getSecurityQuestion(),
+            registerRequest.getSecurityAnswer()
         );
         
         String role = registerRequest.getRole();
@@ -165,4 +167,6 @@ class RegisterRequest {
     private String password;
     private String email;
     private String role;
+    private String securityQuestion;
+    private String securityAnswer;
 }
