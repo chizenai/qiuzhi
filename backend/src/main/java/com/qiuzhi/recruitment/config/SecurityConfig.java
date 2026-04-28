@@ -43,7 +43,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:3000", "http://localhost:8081"));
+        configuration.addAllowedOriginPattern("http://localhost:*");
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("*"));
         configuration.setAllowCredentials(true);
@@ -62,8 +62,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/password-reset/**").permitAll()
-                .requestMatchers("/api/faq/list").permitAll()
-                .requestMatchers("/api/faq/{id:\\d+}").permitAll()
+                .requestMatchers("/api/faq/list", "/api/faq/*").permitAll()
                 .requestMatchers("/api/jobs/public/**").permitAll()
                 .requestMatchers("/api/exams/public/**").permitAll()
                 .requestMatchers("/api/upload/**").permitAll()
