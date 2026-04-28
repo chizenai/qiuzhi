@@ -61,6 +61,9 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/password-reset/**").permitAll()
+                .requestMatchers("/api/faq/list").permitAll()
+                .requestMatchers("/api/faq/{id:\\d+}").permitAll()
                 .requestMatchers("/api/jobs/public/**").permitAll()
                 .requestMatchers("/api/exams/public/**").permitAll()
                 .requestMatchers("/api/upload/**").permitAll()
