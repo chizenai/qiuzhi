@@ -15,9 +15,11 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -52,7 +54,12 @@ public class AuthController {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         String jwt = tokenProvider.generateToken(authentication);
         
-        User user = userService.findByUsername(loginRequest.getUsername()).get();
+        Optional<User> userOpt = userService.findByUsername(loginRequest.getUsername());
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "用户不存在"));
+        }
+        
+        User user = userOpt.get();
         Set<String> roles = user.getRoles().stream()
             .map(Role::getName)
             .collect(Collectors.toSet());
@@ -65,38 +72,35 @@ public class AuthController {
     }
     
     @PostMapping("/register")
+    @Transactional(rollbackFor = Exception.class)
     public ResponseEntity<?> registerUser(@RequestBody RegisterRequest registerRequest) {
-        try {
-            User user = userService.registerUser(
-                registerRequest.getUsername(),
-                registerRequest.getPassword(),
-                registerRequest.getEmail()
-            );
+        User user = userService.registerUser(
+            registerRequest.getUsername(),
+            registerRequest.getPassword(),
+            registerRequest.getEmail()
+        );
+        
+        String role = registerRequest.getRole();
+        if (role != null && !role.isEmpty()) {
+            user = userService.addRoleToUser(user, role);
             
-            String role = registerRequest.getRole();
-            if (role != null && !role.isEmpty()) {
-                userService.addRoleToUser(user, role);
-                
-                if (Role.JOB_SEEKER.equals(role)) {
-                    JobSeeker jobSeeker = new JobSeeker();
-                    jobSeeker.setEmail(user.getEmail());
-                    jobSeekerService.createJobSeeker(jobSeeker, user);
-                } else if (Role.RECRUITER.equals(role)) {
-                    Recruiter recruiter = new Recruiter();
-                    recruiter.setCompanyName("待完善");
-                    recruiter.setContactEmail(user.getEmail());
-                    recruiterService.createRecruiter(recruiter, user);
-                }
+            if (Role.JOB_SEEKER.equals(role)) {
+                JobSeeker jobSeeker = new JobSeeker();
+                jobSeeker.setEmail(user.getEmail());
+                jobSeekerService.createJobSeeker(jobSeeker, user);
+            } else if (Role.RECRUITER.equals(role)) {
+                Recruiter recruiter = new Recruiter();
+                recruiter.setCompanyName("待完善");
+                recruiter.setContactEmail(user.getEmail());
+                recruiterService.createRecruiter(recruiter, user);
             }
-            
-            Map<String, Object> response = new HashMap<>();
-            response.put("message", "User registered successfully");
-            response.put("user", buildUserInfo(user));
-            
-            return ResponseEntity.ok(response);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "User registered successfully");
+        response.put("user", buildUserInfo(user));
+        
+        return ResponseEntity.ok(response);
     }
     
     @GetMapping("/me")
