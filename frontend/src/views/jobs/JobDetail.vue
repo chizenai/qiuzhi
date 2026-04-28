@@ -20,31 +20,46 @@
             <el-tag type="info" v-if="job.jobType">{{ job.jobType }}</el-tag>
             <el-tag type="info" v-if="job.category">{{ job.category }}</el-tag>
           </div>
-          <div class="job-actions" v-if="userStore.isLoggedIn">
-            <el-button 
-              type="primary" 
-              size="large" 
-              :loading="applying"
-              @click="handleApply"
-              v-if="userStore.isJobSeeker && !hasApplied"
-            >
-              立即投递
-            </el-button>
-            <el-button 
-              size="large" 
-              type="success"
-              disabled
-              v-else-if="hasApplied"
-            >
-              已投递
-            </el-button>
-            <el-button size="large" @click="showApplyRole = true" v-else-if="!userStore.isJobSeeker && !userStore.isRecruiter">
-              申请成为求职者
-            </el-button>
-            <el-button type="default" size="large" @click="startChat" v-if="userStore.isLoggedIn">
-              <el-icon><ChatDotRound /></el-icon>
-              联系HR
-            </el-button>
+          <div class="job-actions">
+            <template v-if="userStore.isLoggedIn">
+              <el-button 
+                type="primary" 
+                size="large" 
+                :loading="applying"
+                @click="handleApply"
+                v-if="userStore.isJobSeeker && !hasApplied"
+              >
+                立即投递
+              </el-button>
+              <el-button 
+                size="large" 
+                type="success"
+                disabled
+                v-else-if="hasApplied"
+              >
+                已投递
+              </el-button>
+              <el-button size="large" @click="showApplyRole = true" v-else-if="!userStore.isJobSeeker && !userStore.isRecruiter">
+                申请成为求职者
+              </el-button>
+              <el-button type="default" size="large" @click="startChat">
+                <el-icon><ChatDotRound /></el-icon>
+                联系HR
+              </el-button>
+            </template>
+            <template v-else>
+              <el-button 
+                type="primary" 
+                size="large" 
+                @click="redirectToLogin"
+              >
+                登录后投递
+              </el-button>
+              <el-button type="default" size="large" @click="redirectToLogin">
+                <el-icon><ChatDotRound /></el-icon>
+                登录后联系HR
+              </el-button>
+            </template>
           </div>
         </div>
         
@@ -286,6 +301,10 @@ const startChat = () => {
   } else {
     ElMessage.warning('暂无法联系')
   }
+}
+
+const redirectToLogin = () => {
+  router.push({ name: 'Login', query: { redirect: route.fullPath } })
 }
 
 const submitRoleApplication = async () => {

@@ -55,6 +55,23 @@
             />
           </el-form-item>
           
+          <el-form-item label="选择角色" prop="role">
+            <el-radio-group v-model="registerForm.role" class="role-selector">
+              <el-radio value="JOB_SEEKER">
+                <span class="role-icon job-seeker">
+                  <el-icon><User /></el-icon>
+                </span>
+                <span class="role-text">求职者</span>
+              </el-radio>
+              <el-radio value="RECRUITER">
+                <span class="role-icon recruiter">
+                  <el-icon><OfficeBuilding /></el-icon>
+                </span>
+                <span class="role-text">招聘者</span>
+              </el-radio>
+            </el-radio-group>
+          </el-form-item>
+          
           <el-form-item>
             <el-checkbox v-model="registerForm.agreement">
               我已阅读并同意
@@ -125,6 +142,7 @@ const registerForm = reactive({
   email: '',
   password: '',
   confirmPassword: '',
+  role: 'JOB_SEEKER',
   agreement: false
 })
 
@@ -139,6 +157,14 @@ const validateConfirmPassword = (rule, value, callback) => {
 const validateAgreement = (rule, value, callback) => {
   if (!value) {
     callback(new Error('请阅读并同意用户协议'))
+  } else {
+    callback()
+  }
+}
+
+const validateRole = (rule, value, callback) => {
+  if (!value) {
+    callback(new Error('请选择角色类型'))
   } else {
     callback()
   }
@@ -161,6 +187,9 @@ const registerRules = {
     { required: true, message: '请确认密码', trigger: 'blur' },
     { validator: validateConfirmPassword, trigger: 'blur' }
   ],
+  role: [
+    { validator: validateRole, trigger: 'change' }
+  ],
   agreement: [
     { validator: validateAgreement, trigger: 'change' }
   ]
@@ -175,7 +204,8 @@ const handleRegister = async () => {
     await userStore.register({
       username: registerForm.username,
       password: registerForm.password,
-      email: registerForm.email
+      email: registerForm.email,
+      role: registerForm.role
     })
     ElMessage.success('注册成功，请登录')
     router.push('/login')
@@ -248,6 +278,59 @@ const handleRegister = async () => {
       font-size: 16px;
       font-weight: 600;
       height: 50px;
+    }
+    
+    .role-selector {
+      display: flex;
+      gap: 20px;
+      
+      .el-radio {
+        margin-right: 0;
+        display: flex;
+        align-items: center;
+        padding: 16px 24px;
+        border: 2px solid #e8e8e8;
+        border-radius: 12px;
+        transition: all 0.3s;
+        
+        &:hover {
+          border-color: #667eea;
+        }
+        
+        &.is-checked {
+          border-color: #667eea;
+          background: #f8f9ff;
+        }
+        
+        .el-radio__input {
+          display: none;
+        }
+        
+        .role-icon {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-right: 12px;
+          color: white;
+          
+          &.job-seeker {
+            background: linear-gradient(135deg, #667eea, #4facfe);
+          }
+          
+          &.recruiter {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+          }
+        }
+        
+        .role-text {
+          font-size: 16px;
+          font-weight: 600;
+          color: #333;
+        }
+      }
     }
   }
   

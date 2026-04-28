@@ -332,18 +332,24 @@ onMounted(() => {
       
       .search-form {
         display: flex;
-        gap: 16px;
+        gap: 8px;
         align-items: center;
         justify-content: center;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        width: 100%;
+        
+        .el-form-item {
+          margin-bottom: 0;
+        }
         
         .search-input {
-          width: 350px;
+          width: 280px;
         }
         
         .search-btn {
           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
           border: none;
+          white-space: nowrap;
         }
       }
     }
