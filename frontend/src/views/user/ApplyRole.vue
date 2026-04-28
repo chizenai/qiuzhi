@@ -195,7 +195,12 @@ const applyForm = reactive({
 })
 
 const applyRules = {
-  reason: [{ required: true, message: '请输入申请理由', trigger: 'blur' }]
+  reason: [{ required: true, message: '请输入申请理由', trigger: 'blur' }],
+  realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
+  phone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }],
+  companyName: [{ required: true, message: '请输入公司名称', trigger: 'blur' }],
+  contactName: [{ required: true, message: '请输入联系人姓名', trigger: 'blur' }],
+  contactPhone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }]
 }
 
 const getStatusType = (status) => {
@@ -218,6 +223,40 @@ const fetchApplications = async () => {
 }
 
 const handleSubmit = async () => {
+  if (!selectedRole.value) {
+    ElMessage.warning('请先选择要申请的角色类型')
+    return
+  }
+  
+  if (selectedRole.value === 'JOB_SEEKER') {
+    if (!applyForm.realName.trim()) {
+      ElMessage.warning('请输入真实姓名')
+      return
+    }
+    if (!applyForm.phone.trim()) {
+      ElMessage.warning('请输入联系电话')
+      return
+    }
+  } else {
+    if (!applyForm.companyName.trim()) {
+      ElMessage.warning('请输入公司名称')
+      return
+    }
+    if (!applyForm.contactName.trim()) {
+      ElMessage.warning('请输入联系人姓名')
+      return
+    }
+    if (!applyForm.contactPhone.trim()) {
+      ElMessage.warning('请输入联系电话')
+      return
+    }
+  }
+  
+  if (!applyForm.reason.trim()) {
+    ElMessage.warning('请输入申请理由')
+    return
+  }
+  
   const valid = await applyFormRef.value?.validate().catch(() => false)
   if (!valid) return
   
@@ -235,10 +274,37 @@ const handleSubmit = async () => {
       reason
     })
     
-    ElMessage.success('申请已提交，请等待审核')
+    ElMessage.success('申请已提交，请等待管理员审核')
     fetchApplications()
+    
+    applyForm.realName = ''
+    applyForm.phone = ''
+    applyForm.companyName = ''
+    applyForm.contactName = ''
+    applyForm.contactPhone = ''
+    applyForm.reason = ''
+    selectedRole.value = ''
   } catch (error) {
-    ElMessage.error(error.response?.data?.error || '提交失败')
+    console.error('申请角色失败:', error)
+    let errorMsg = '提交失败'
+    
+    if (error.response) {
+      if (error.response.status === 401) {
+        errorMsg = '登录已过期，请重新登录'
+      } else if (error.response.status === 403) {
+        errorMsg = error.response.data?.error || '权限不足'
+      } else if (error.response.status === 400) {
+        errorMsg = error.response.data?.error || '请求参数有误'
+      } else if (error.response.data?.error) {
+        errorMsg = error.response.data.error
+      } else if (error.response.data?.message) {
+        errorMsg = error.response.data.message
+      }
+    } else if (error.message) {
+      errorMsg = error.message
+    }
+    
+    ElMessage.error(errorMsg)
   } finally {
     submitting.value = false
   }
