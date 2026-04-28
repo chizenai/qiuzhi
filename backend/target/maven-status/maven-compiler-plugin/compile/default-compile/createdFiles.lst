@@ -9,6 +9,7 @@ com\qiuzhi\recruitment\entity\JobSeeker.class
 com\qiuzhi\recruitment\repository\JobSeekerRepository.class
 com\qiuzhi\recruitment\controller\RoleApplicationRequest.class
 com\qiuzhi\recruitment\repository\ExamAssignmentRepository.class
+com\qiuzhi\recruitment\config\DataInitializer.class
 com\qiuzhi\recruitment\security\JwtAuthenticationFilter.class
 com\qiuzhi\recruitment\entity\Recruiter.class
 com\qiuzhi\recruitment\service\UserService.class
@@ -31,6 +32,7 @@ com\qiuzhi\recruitment\controller\FileController.class
 com\qiuzhi\recruitment\service\JobSeekerService.class
 com\qiuzhi\recruitment\controller\UserController.class
 com\qiuzhi\recruitment\entity\JobApplication.class
+com\qiuzhi\recruitment\config\GlobalExceptionHandler.class
 com\qiuzhi\recruitment\controller\SubmitExamRequest.class
 com\qiuzhi\recruitment\RecruitmentApplication.class
 com\qiuzhi\recruitment\repository\RecruiterRepository.class

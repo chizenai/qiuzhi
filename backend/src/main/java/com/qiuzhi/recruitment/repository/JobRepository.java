@@ -15,8 +15,8 @@ public interface JobRepository extends JpaRepository<Job, Long> {
     List<Job> findByRecruiter(Recruiter recruiter);
     Page<Job> findByStatusOrderByCreatedAtDesc(Integer status, Pageable pageable);
     
-    @Query("SELECT j FROM Job j WHERE j.status = 1 " +
-           "AND (:keyword IS NULL OR :keyword = '' OR j.title LIKE %:keyword% OR j.description LIKE %:keyword%) " +
+    @Query("SELECT j FROM Job j LEFT JOIN j.recruiter r WHERE j.status = 1 " +
+           "AND (:keyword IS NULL OR :keyword = '' OR j.title LIKE %:keyword% OR j.description LIKE %:keyword% OR r.companyName LIKE %:keyword%) " +
            "AND (:city IS NULL OR :city = '' OR j.city = :city) " +
            "AND (:category IS NULL OR :category = '' OR j.category = :category)")
     Page<Job> searchJobs(
