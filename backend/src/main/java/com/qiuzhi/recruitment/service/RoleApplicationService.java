@@ -26,7 +26,14 @@ public class RoleApplicationService {
         );
         
         if (existing.isPresent()) {
-            throw new RuntimeException("You already have a pending application");
+            RoleApplication app = existing.get();
+            String roleName = app.getTargetRole().equals("JOB_SEEKER") ? "求职者" : "招聘者";
+            throw new RuntimeException("您已有一个待审核的" + roleName + "申请，请等待管理员审核后再提交新申请");
+        }
+        
+        if (user.getRoles().stream().anyMatch(r -> r.getName().equals(targetRole))) {
+            String roleName = targetRole.equals("JOB_SEEKER") ? "求职者" : "招聘者";
+            throw new RuntimeException("您已经是" + roleName + "了，无需重复申请");
         }
         
         RoleApplication application = new RoleApplication();

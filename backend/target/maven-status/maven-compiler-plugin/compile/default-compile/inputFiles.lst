@@ -38,6 +38,7 @@ D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\servic
 D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\security\JwtAuthenticationFilter.java
 D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\repository\RoleApplicationRepository.java
 D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\repository\UserRepository.java
+D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\config\GlobalExceptionHandler.java
 D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\repository\ExamQuestionRepository.java
 D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\entity\Recruiter.java
 D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\config\WebConfig.java
