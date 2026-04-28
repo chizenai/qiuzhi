@@ -13,7 +13,7 @@
           />
         </el-form-item>
         <el-form-item label="城市">
-          <el-select v-model="searchForm.city" placeholder="选择城市" clearable @change="handleSearch">
+          <el-select v-model="searchForm.city" placeholder="选择城市" clearable @change="handleSearch" style="width: 130px;">
             <el-option label="北京" value="北京" />
             <el-option label="上海" value="上海" />
             <el-option label="广州" value="广州" />
@@ -23,7 +23,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="类别">
-          <el-select v-model="searchForm.category" placeholder="职位类别" clearable @change="handleSearch">
+          <el-select v-model="searchForm.category" placeholder="职位类别" clearable @change="handleSearch" style="width: 130px;">
             <el-option label="技术开发" value="技术开发" />
             <el-option label="产品设计" value="产品设计" />
             <el-option label="市场营销" value="市场营销" />
