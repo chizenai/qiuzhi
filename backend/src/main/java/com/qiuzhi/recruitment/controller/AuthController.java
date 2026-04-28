@@ -9,9 +9,14 @@ import com.qiuzhi.recruitment.service.JobSeekerService;
 import com.qiuzhi.recruitment.service.RecruiterService;
 import com.qiuzhi.recruitment.service.UserService;
 import lombok.Data;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -26,6 +31,8 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+    
+    private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
     
     @Autowired
     private AuthenticationManager authenticationManager;
@@ -44,65 +51,109 @@ public class AuthController {
     
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@RequestBody LoginRequest loginRequest) {
-        Authentication authentication = authenticationManager.authenticate(
-            new UsernamePasswordAuthenticationToken(
-                loginRequest.getUsername(),
-                loginRequest.getPassword()
-            )
-        );
-        
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-        String jwt = tokenProvider.generateToken(authentication);
+        logger.info("用户尝试登录: username={}", loginRequest.getUsername());
         
         Optional<User> userOpt = userService.findByUsername(loginRequest.getUsername());
         if (userOpt.isEmpty()) {
-            return ResponseEntity.badRequest().body(Map.of("error", "用户不存在"));
+            logger.warn("登录失败: 用户不存在 - username={}", loginRequest.getUsername());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", "用户名或密码错误"));
         }
         
         User user = userOpt.get();
-        Set<String> roles = user.getRoles().stream()
-            .map(Role::getName)
-            .collect(Collectors.toSet());
+        if (user.getStatus() != 1) {
+            logger.warn("登录失败: 账号已禁用 - username={}", loginRequest.getUsername());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", "账号已被禁用，请联系管理员"));
+        }
         
-        Map<String, Object> response = new HashMap<>();
-        response.put("token", jwt);
-        response.put("user", buildUserInfo(user));
-        
-        return ResponseEntity.ok(response);
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                    loginRequest.getUsername(),
+                    loginRequest.getPassword()
+                )
+            );
+            
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            String jwt = tokenProvider.generateToken(authentication);
+            
+            Set<String> roles = user.getRoles().stream()
+                .map(Role::getName)
+                .collect(Collectors.toSet());
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("token", jwt);
+            response.put("user", buildUserInfo(user));
+            
+            logger.info("登录成功: username={}, roles={}", user.getUsername(), roles);
+            return ResponseEntity.ok(response);
+            
+        } catch (BadCredentialsException e) {
+            logger.warn("登录失败: 密码错误 - username={}", loginRequest.getUsername());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", "用户名或密码错误"));
+        } catch (DisabledException e) {
+            logger.warn("登录失败: 账号已禁用 - username={}", loginRequest.getUsername());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", "账号已被禁用，请联系管理员"));
+        } catch (Exception e) {
+            logger.error("登录失败: 未知错误 - username={}, error={}", loginRequest.getUsername(), e.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", "登录失败，请稍后重试"));
+        }
     }
     
     @PostMapping("/register")
     @Transactional(rollbackFor = Exception.class)
     public ResponseEntity<?> registerUser(@RequestBody RegisterRequest registerRequest) {
-        User user = userService.registerUser(
-            registerRequest.getUsername(),
-            registerRequest.getPassword(),
-            registerRequest.getEmail(),
-            registerRequest.getSecurityQuestion(),
-            registerRequest.getSecurityAnswer()
-        );
+        logger.info("用户尝试注册: username={}, email={}, role={}", 
+            registerRequest.getUsername(), 
+            registerRequest.getEmail(), 
+            registerRequest.getRole());
         
-        String role = registerRequest.getRole();
-        if (role != null && !role.isEmpty()) {
-            user = userService.addRoleToUser(user, role);
+        try {
+            User user = userService.registerUser(
+                registerRequest.getUsername(),
+                registerRequest.getPassword(),
+                registerRequest.getEmail(),
+                registerRequest.getSecurityQuestion(),
+                registerRequest.getSecurityAnswer()
+            );
             
-            if (Role.JOB_SEEKER.equals(role)) {
-                JobSeeker jobSeeker = new JobSeeker();
-                jobSeeker.setEmail(user.getEmail());
-                jobSeekerService.createJobSeeker(jobSeeker, user);
-            } else if (Role.RECRUITER.equals(role)) {
-                Recruiter recruiter = new Recruiter();
-                recruiter.setCompanyName("待完善");
-                recruiter.setContactEmail(user.getEmail());
-                recruiterService.createRecruiter(recruiter, user);
+            String role = registerRequest.getRole();
+            if (role != null && !role.isEmpty()) {
+                user = userService.addRoleToUser(user, role);
+                
+                if (Role.JOB_SEEKER.equals(role)) {
+                    JobSeeker jobSeeker = new JobSeeker();
+                    jobSeeker.setEmail(user.getEmail());
+                    jobSeekerService.createJobSeeker(jobSeeker, user);
+                } else if (Role.RECRUITER.equals(role)) {
+                    Recruiter recruiter = new Recruiter();
+                    recruiter.setCompanyName("待完善");
+                    recruiter.setContactEmail(user.getEmail());
+                    recruiterService.createRecruiter(recruiter, user);
+                }
             }
+            
+            logger.info("注册成功: username={}, userId={}", user.getUsername(), user.getId());
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "注册成功");
+            response.put("user", buildUserInfo(user));
+            
+            return ResponseEntity.ok(response);
+            
+        } catch (RuntimeException e) {
+            logger.warn("注册失败: username={}, error={}", registerRequest.getUsername(), e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("error", e.getMessage()));
+        } catch (Exception e) {
+            logger.error("注册失败: 未知错误 - username={}, error={}", registerRequest.getUsername(), e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("error", "注册失败，请稍后重试"));
         }
-        
-        Map<String, Object> response = new HashMap<>();
-        response.put("message", "User registered successfully");
-        response.put("user", buildUserInfo(user));
-        
-        return ResponseEntity.ok(response);
     }
     
     @GetMapping("/me")
