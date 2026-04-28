@@ -76,6 +76,34 @@
             </el-radio-group>
           </el-form-item>
           
+          <el-divider content-position="left">密保问题（用于找回密码）</el-divider>
+          
+          <el-form-item label="密保问题" prop="securityQuestion">
+            <el-select
+              v-model="registerForm.securityQuestion"
+              placeholder="请选择密保问题"
+              size="large"
+              style="width: 100%;"
+            >
+              <el-option
+                v-for="q in securityQuestions"
+                :key="q.id"
+                :label="q.questionText"
+                :value="q.questionText"
+              />
+            </el-select>
+          </el-form-item>
+          
+          <el-form-item label="密保答案" prop="securityAnswer">
+            <el-input
+              v-model="registerForm.securityAnswer"
+              placeholder="请输入密保答案"
+              prefix-icon="Key"
+              size="large"
+            />
+            <div class="form-tip">请记住您的答案，用于找回密码</div>
+          </el-form-item>
+          
           <el-form-item>
             <el-checkbox v-model="registerForm.agreement">
               我已阅读并同意
@@ -130,16 +158,18 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
+import api from '@/api'
 
 const router = useRouter()
 const userStore = useUserStore()
 
 const registerFormRef = ref(null)
 const loading = ref(false)
+const securityQuestions = ref([])
 
 const registerForm = reactive({
   username: '',
@@ -147,6 +177,8 @@ const registerForm = reactive({
   password: '',
   confirmPassword: '',
   role: 'JOB_SEEKER',
+  securityQuestion: '',
+  securityAnswer: '',
   agreement: false
 })
 
@@ -174,6 +206,22 @@ const validateRole = (rule, value, callback) => {
   }
 }
 
+const validateSecurityQuestion = (rule, value, callback) => {
+  if (!value) {
+    callback(new Error('请选择密保问题'))
+  } else {
+    callback()
+  }
+}
+
+const validateSecurityAnswer = (rule, value, callback) => {
+  if (!value || value.trim() === '') {
+    callback(new Error('请输入密保答案'))
+  } else {
+    callback()
+  }
+}
+
 const registerRules = {
   username: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
@@ -194,6 +242,12 @@ const registerRules = {
   role: [
     { validator: validateRole, trigger: 'change' }
   ],
+  securityQuestion: [
+    { validator: validateSecurityQuestion, trigger: 'change' }
+  ],
+  securityAnswer: [
+    { validator: validateSecurityAnswer, trigger: 'blur' }
+  ],
   agreement: [
     { validator: validateAgreement, trigger: 'change' }
   ]
@@ -209,7 +263,9 @@ const handleRegister = async () => {
       username: registerForm.username,
       password: registerForm.password,
       email: registerForm.email,
-      role: registerForm.role
+      role: registerForm.role,
+      securityQuestion: registerForm.securityQuestion,
+      securityAnswer: registerForm.securityAnswer
     })
     ElMessage.success('注册成功，请登录')
     router.push('/login')
@@ -219,6 +275,25 @@ const handleRegister = async () => {
     loading.value = false
   }
 }
+
+const fetchSecurityQuestions = async () => {
+  try {
+    const response = await api.get('/password-reset/questions')
+    securityQuestions.value = response.data
+  } catch (error) {
+    securityQuestions.value = [
+      { id: 1, questionText: '您的出生地是哪里？' },
+      { id: 2, questionText: '您母亲的 maiden name 是？' },
+      { id: 3, questionText: '您最喜欢的颜色是？' },
+      { id: 4, questionText: '您小学的名字是？' },
+      { id: 5, questionText: '您的第一个宠物名字是？' }
+    ]
+  }
+}
+
+onMounted(() => {
+  fetchSecurityQuestions()
+})
 </script>
 
 <style lang="scss" scoped>
@@ -275,6 +350,12 @@ const handleRegister = async () => {
   }
   
   .register-form {
+    .form-tip {
+      font-size: 12px;
+      color: #999;
+      margin-top: 8px;
+    }
+    
     .register-btn {
       width: 100%;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);

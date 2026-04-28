@@ -33,6 +33,16 @@ const routes = [
         component: () => import('@/views/auth/Register.vue')
       },
       {
+        path: 'forgot-password',
+        name: 'ForgotPassword',
+        component: () => import('@/views/auth/ForgotPassword.vue')
+      },
+      {
+        path: 'help',
+        name: 'HelpCenter',
+        component: () => import('@/views/help/HelpCenter.vue')
+      },
+      {
         path: 'profile',
         name: 'Profile',
         component: () => import('@/views/user/Profile.vue'),
@@ -43,6 +53,54 @@ const routes = [
         name: 'ApplyRole',
         component: () => import('@/views/user/ApplyRole.vue'),
         meta: { requiresAuth: true }
+      },
+      {
+        path: 'profile/settings',
+        name: 'ProfileSettings',
+        component: () => import('@/views/user/Settings.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'profile/change-password',
+        name: 'ChangePassword',
+        component: () => import('@/views/user/ChangePassword.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'profile/notifications',
+        name: 'Notifications',
+        component: () => import('@/views/user/Notifications.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'resume',
+        name: 'ResumeEdit',
+        component: () => import('@/views/job-seeker/ResumeEdit.vue'),
+        meta: { requiresAuth: true, requiresJobSeeker: true }
+      },
+      {
+        path: 'favorites',
+        name: 'Favorites',
+        component: () => import('@/views/job-seeker/Favorites.vue'),
+        meta: { requiresAuth: true, requiresJobSeeker: true }
+      },
+      {
+        path: 'interviews',
+        name: 'Interviews',
+        component: () => import('@/views/job-seeker/Interviews.vue'),
+        meta: { requiresAuth: true, requiresJobSeeker: true }
+      },
+      {
+        path: 'company',
+        name: 'CompanyManage',
+        component: () => import('@/views/recruiter/CompanyManage.vue'),
+        meta: { requiresAuth: true, requiresRecruiter: true }
+      },
+      {
+        path: 'admin/faq',
+        name: 'FAQManage',
+        component: () => import('@/views/admin/FAQManage.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true }
       },
       {
         path: 'my-applications',
