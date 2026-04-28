@@ -264,8 +264,16 @@ onMounted(() => {
       border-left: 4px solid #667eea;
     }
     
+    :deep(.el-collapse) {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    
     :deep(.el-collapse-item__header) {
       font-weight: 500;
+      padding-left: 24px !important;
+      padding-right: 24px !important;
     }
     
     .faq-title {
@@ -275,24 +283,26 @@ onMounted(() => {
       .question-number {
         color: #667eea;
         font-weight: 600;
-        margin-right: 8px;
+        margin-right: 12px;
       }
     }
     
     :deep(.el-collapse-item__wrap) {
-      background-color: #fafafa;
+      background-color: #f8f9ff;
+      border-top: 1px solid #ebeef5;
     }
     
     :deep(.el-collapse-item__content) {
-      padding: 16px 20px !important;
+      padding: 20px 24px !important;
     }
     
     .faq-answer {
       display: flex;
-      padding: 12px;
+      padding: 16px 20px;
       background: #fff;
       border-radius: 8px;
       margin-left: 0;
+      border: 1px solid #e8eaed;
       
       .answer-label {
         color: #52c41a;
@@ -305,7 +315,7 @@ onMounted(() => {
       .answer-content {
         color: #666;
         line-height: 1.8;
-        padding-left: 4px;
+        padding-left: 0;
       }
     }
   }
