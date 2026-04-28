@@ -22,6 +22,7 @@ D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\servic
 D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\repository\JobApplicationRepository.java
 D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\service\ExamService.java
 D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\entity\Role.java
+D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\config\DataInitializer.java
 D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\repository\RecruiterRepository.java
 D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\repository\ExamRepository.java
 D:\xm\新建文件夹\qiuzhi\backend\src\main\java\com\qiuzhi\recruitment\config\SecurityConfig.java
