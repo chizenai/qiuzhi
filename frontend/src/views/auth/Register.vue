@@ -259,7 +259,8 @@ const handleRegister = async () => {
   
   loading.value = true
   try {
-    await userStore.register({
+    console.log('开始注册，用户名:', registerForm.username, '邮箱:', registerForm.email)
+    const result = await userStore.register({
       username: registerForm.username,
       password: registerForm.password,
       email: registerForm.email,
@@ -267,10 +268,16 @@ const handleRegister = async () => {
       securityQuestion: registerForm.securityQuestion,
       securityAnswer: registerForm.securityAnswer
     })
+    console.log('注册成功:', result)
     ElMessage.success('注册成功，请登录')
     router.push('/login')
   } catch (error) {
-    ElMessage.error(error.response?.data?.error || '注册失败')
+    console.error('注册失败:', error)
+    const errorMessage = error.response?.data?.error || 
+                        error.response?.data?.message || 
+                        error.message || 
+                        '注册失败'
+    ElMessage.error(errorMessage)
   } finally {
     loading.value = false
   }

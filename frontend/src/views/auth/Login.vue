@@ -117,13 +117,20 @@ const handleLogin = async () => {
   
   loading.value = true
   try {
-    await userStore.login(loginForm)
+    console.log('开始登录，用户名:', loginForm.username)
+    const result = await userStore.login(loginForm)
+    console.log('登录成功:', result)
     ElMessage.success('登录成功')
     
     const redirect = route.query.redirect || '/'
     router.push(redirect)
   } catch (error) {
-    ElMessage.error(error.response?.data?.error || '登录失败，请检查用户名和密码')
+    console.error('登录失败:', error)
+    const errorMessage = error.response?.data?.error || 
+                        error.response?.data?.message || 
+                        error.message || 
+                        '登录失败，请检查用户名和密码'
+    ElMessage.error(errorMessage)
   } finally {
     loading.value = false
   }
