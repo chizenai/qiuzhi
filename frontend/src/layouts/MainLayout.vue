@@ -14,6 +14,7 @@
           text-color="#333"
           active-text-color="#667eea"
           router
+          :ellipsis="false"
         >
           <el-menu-item index="/">首页</el-menu-item>
           <el-menu-item index="/jobs">职位列表</el-menu-item>
@@ -167,6 +168,7 @@ onMounted(() => {
   position: sticky;
   top: 0;
   z-index: 100;
+  overflow: hidden;
 }
 
 .header-container {
@@ -177,6 +179,7 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 0 20px;
+  overflow: hidden;
 }
 
 .logo {

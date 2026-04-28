@@ -288,10 +288,11 @@ const handleRegister = async () => {
         margin-right: 0;
         display: flex;
         align-items: center;
-        padding: 16px 24px;
+        padding: 16px 20px;
         border: 2px solid #e8e8e8;
         border-radius: 12px;
         transition: all 0.3s;
+        overflow: hidden;
         
         &:hover {
           border-color: #667eea;
@@ -307,14 +308,15 @@ const handleRegister = async () => {
         }
         
         .role-icon {
-          width: 40px;
-          height: 40px;
+          width: 36px;
+          height: 36px;
           border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
-          margin-right: 12px;
+          margin-right: 10px;
           color: white;
+          flex-shrink: 0;
           
           &.job-seeker {
             background: linear-gradient(135deg, #667eea, #4facfe);
@@ -326,9 +328,10 @@ const handleRegister = async () => {
         }
         
         .role-text {
-          font-size: 16px;
+          font-size: 15px;
           font-weight: 600;
           color: #333;
+          white-space: nowrap;
         }
       }
     }

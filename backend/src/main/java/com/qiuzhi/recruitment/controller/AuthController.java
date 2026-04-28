@@ -73,6 +73,22 @@ public class AuthController {
                 registerRequest.getEmail()
             );
             
+            String role = registerRequest.getRole();
+            if (role != null && !role.isEmpty()) {
+                userService.addRoleToUser(user, role);
+                
+                if (Role.JOB_SEEKER.equals(role)) {
+                    JobSeeker jobSeeker = new JobSeeker();
+                    jobSeeker.setEmail(user.getEmail());
+                    jobSeekerService.createJobSeeker(jobSeeker, user);
+                } else if (Role.RECRUITER.equals(role)) {
+                    Recruiter recruiter = new Recruiter();
+                    recruiter.setCompanyName("待完善");
+                    recruiter.setContactEmail(user.getEmail());
+                    recruiterService.createRecruiter(recruiter, user);
+                }
+            }
+            
             Map<String, Object> response = new HashMap<>();
             response.put("message", "User registered successfully");
             response.put("user", buildUserInfo(user));
@@ -144,4 +160,5 @@ class RegisterRequest {
     private String username;
     private String password;
     private String email;
+    private String role;
 }

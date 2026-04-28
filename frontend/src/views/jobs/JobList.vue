@@ -185,20 +185,10 @@ const fetchJobs = async () => {
     })
     jobs.value = response.data.content || []
     total.value = response.data.totalElements || 0
-    
-    if (jobs.value.length === 0) {
-      jobs.value = [
-        { id: 1, title: '高级前端工程师', salaryDisplay: '25K-35K', city: '北京', education: '本科', workExperience: '3-5年', category: '技术开发', jobType: '全职', description: '负责公司核心产品的前端开发工作...', viewCount: 1234, recruiter: { companyName: '字节跳动' } },
-        { id: 2, title: 'Java开发工程师', salaryDisplay: '20K-30K', city: '上海', education: '本科', workExperience: '3-5年', category: '技术开发', jobType: '全职', description: '参与公司核心业务系统的设计与开发...', viewCount: 987, recruiter: { companyName: '阿里巴巴' } },
-        { id: 3, title: '产品经理', salaryDisplay: '18K-25K', city: '深圳', education: '本科', workExperience: '1-3年', category: '产品设计', jobType: '全职', description: '负责产品规划、需求分析和产品设计...', viewCount: 765, recruiter: { companyName: '腾讯' } },
-        { id: 4, title: 'UI设计师', salaryDisplay: '12K-18K', city: '杭州', education: '本科', workExperience: '1-3年', category: '产品设计', jobType: '全职', description: '负责产品界面设计、视觉设计...', viewCount: 543, recruiter: { companyName: '美团' } },
-        { id: 5, title: 'Python开发工程师', salaryDisplay: '15K-25K', city: '成都', education: '本科', workExperience: '1-3年', category: '技术开发', jobType: '全职', description: '负责数据处理和分析相关开发...', viewCount: 432, recruiter: { companyName: '滴滴' } },
-        { id: 6, title: '数据分析师', salaryDisplay: '18K-28K', city: '广州', education: '本科', workExperience: '3-5年', category: '技术开发', jobType: '全职', description: '负责业务数据分析和报告...', viewCount: 321, recruiter: { companyName: '京东' } }
-      ]
-      total.value = 50
-    }
   } catch (error) {
     console.error('Failed to fetch jobs:', error)
+    jobs.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }
