@@ -279,18 +279,33 @@ onMounted(() => {
       }
     }
     
+    :deep(.el-collapse-item__wrap) {
+      background-color: #fafafa;
+    }
+    
+    :deep(.el-collapse-item__content) {
+      padding: 16px 20px !important;
+    }
+    
     .faq-answer {
       display: flex;
+      padding: 12px;
+      background: #fff;
+      border-radius: 8px;
+      margin-left: 0;
       
       .answer-label {
         color: #52c41a;
         font-weight: 600;
-        margin-right: 8px;
+        margin-right: 12px;
+        flex-shrink: 0;
+        font-size: 15px;
       }
       
       .answer-content {
         color: #666;
         line-height: 1.8;
+        padding-left: 4px;
       }
     }
   }
