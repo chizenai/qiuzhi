@@ -316,23 +316,23 @@ onMounted(() => {
   }
   
   .search-section {
-    background: white;
+    background: transparent;
     padding: 0 20px;
     margin-top: -40px;
     position: relative;
     z-index: 10;
     
     .search-container {
-      max-width: 1000px;
+      max-width: 1200px;
       margin: 0 auto;
       background: white;
-      padding: 24px;
+      padding: 32px 40px;
       border-radius: 16px;
       box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
       
       .search-form {
         display: flex;
-        gap: 8px;
+        gap: 12px;
         align-items: center;
         justify-content: center;
         flex-wrap: nowrap;
@@ -340,16 +340,24 @@ onMounted(() => {
         
         .el-form-item {
           margin-bottom: 0;
+          flex-shrink: 0;
+        }
+        
+        .el-form-item:first-child {
+          flex: 1;
+          min-width: 0;
         }
         
         .search-input {
-          width: 280px;
+          width: 100%;
         }
         
         .search-btn {
           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
           border: none;
           white-space: nowrap;
+          padding-left: 32px;
+          padding-right: 32px;
         }
       }
     }
